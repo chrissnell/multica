@@ -362,7 +362,7 @@ bump-images: ## Increment the -mkN suffix in packaging/image-tag (vX.Y.Z-mkN →
 	@echo "  1. git add packaging/image-tag && git commit -m 'chore(images): bump to $$(cat packaging/image-tag)'"
 	@echo "  2. ./packaging/scripts/build-images.sh    # builds + pushes all images at $$(cat packaging/image-tag)"
 	@echo "  3. Update deploy/farm-talos/values.yaml image.tag → $$(cat packaging/image-tag)"
-	@echo "  4. helm upgrade --install multica packaging/helm/multica/ -n multica -f deploy/farm-talos/values.yaml"
+	@echo "  4. helm upgrade --install multica packaging/helm/multica/ -n multica -f ~/kube/apps/multica/values.yaml -f deploy/farm-talos/values.yaml"
 
 test-scripts: ## Run all bash test scripts under packaging/scripts/tests/
 	@for t in packaging/scripts/tests/test-*.sh; do \

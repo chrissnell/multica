@@ -37,6 +37,12 @@ jobs:
         with:
           app-id: ${{ secrets.RELEASE_BOT_APP_ID }}
           private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
+          # The release bot must be installed on kube-cluster-helm-values
+          # (Contents: read): the deploy settings live there.
+          owner: ${{ github.repository_owner }}
+          repositories: |
+            multica
+            kube-cluster-helm-values
 
       - name: Check out main at HEAD
         uses: actions/checkout@v5
@@ -44,6 +50,16 @@ jobs:
           ref: main
           token: ${{ steps.app-token.outputs.token }}
           fetch-depth: 0   # need full history for tag math
+
+      - name: Check out deploy settings (kube-cluster-helm-values)
+        uses: actions/checkout@v5
+        with:
+          repository: ${{ github.repository_owner }}/kube-cluster-helm-values
+          ref: main
+          token: ${{ steps.app-token.outputs.token }}
+          path: .kube-values
+          sparse-checkout: apps/multica
+          persist-credentials: false
 
       - name: Install build/release CLIs
         run: |
@@ -214,7 +230,10 @@ jobs:
           # --wait blocks until all resources are Ready (deployments,
           # statefulsets, hooks, etc.) or the timeout fires. 8m budgets:
           # ~30s migrate-job + 5 deploys rolling on NFS-backed PVCs.
+          # Settings come from the kube repo; this repo's file only carries
+          # the image tag and digests, so it goes last and wins on those.
           helm upgrade --install multica packaging/helm/multica -n multica \
+            -f .kube-values/apps/multica/values.yaml \
             -f deploy/farm-talos/values.yaml \
             --wait --timeout 8m
 
